@@ -5,7 +5,20 @@ namespace DvlSql.PostgreSql;
 
 public class DvlSqlPostgreCodeBuilder : ICodeBuilder
 {
-    private StringBuilder _builder = new();
+    private static readonly HashSet<string> Keywords = new(StringComparer.Ordinal)
+    {
+        "abstract", "as", "base", "bool", "break", "byte", "case", "catch", "char", "checked",
+        "class", "const", "continue", "decimal", "default", "delegate", "do", "double", "else",
+        "enum", "event", "explicit", "extern", "false", "finally", "fixed", "float", "for",
+        "foreach", "goto", "if", "implicit", "in", "int", "interface", "internal", "is", "lock",
+        "long", "namespace", "new", "null", "object", "operator", "out", "override", "params",
+        "private", "protected", "public", "readonly", "ref", "return", "sbyte", "sealed", "short",
+        "sizeof", "stackalloc", "static", "string", "struct", "switch", "this", "throw", "true",
+        "try", "typeof", "uint", "ulong", "unchecked", "unsafe", "ushort", "using", "virtual",
+        "void", "volatile", "while"
+    };
+
+    private readonly StringBuilder _builder = new();
     private readonly string _dvlSqlVariableName;
 
     public DvlSqlPostgreCodeBuilder(string? variableName = null)
@@ -31,7 +44,7 @@ public class DvlSqlPostgreCodeBuilder : ICodeBuilder
         string AlterTableFunc() =>
             $$"""
               await {{_dvlSqlVariableName}}
-                    .AlterTable({{GetNameof(expression.AssociatedName, expression.Name)}}, "{{expression.Name}}")
+                    .AlterTable({{GetNameof(expression.AssociatedName, expression.Name)}}, {{ToStringLiteral(expression.Name)}})
               """;
     }
 
@@ -39,44 +52,48 @@ public class DvlSqlPostgreCodeBuilder : ICodeBuilder
     {
         _builder.Append(alterTableFunc());
         _builder.Append($$"""
-                          .DropColumn({{GetColumnNameof(tableAssociatedName, expression.AssociatedName, expression.Name)}}, "{{expression.Name}}")
+                          .DropColumn({{GetColumnNameof(tableAssociatedName, expression.AssociatedName, expression.Name)}}, {{ToStringLiteral(expression.Name)}})
                           .ExecuteAsync();
                           """);
+        _builder.AppendLine();
     }
 
     private void Visit(Func<string> alterTableFunc, DvlSqlDropIndexExpression expression)
     {
         _builder.Append(alterTableFunc());
         _builder.Append($$"""
-                          .DropIndex({{GetNameof(expression.AssociatedName, expression.Name)}}, "{{expression.Name}}")
+                          .DropIndex({{GetNameof(expression.AssociatedName, expression.Name)}}, {{ToStringLiteral(expression.Name)}})
                           .ExecuteAsync();
                           """);
+        _builder.AppendLine();
     }
 
     private void Visit(Func<string> alterTableFunc, DvlSqlDropConstraintExpression expression)
     {
         _builder.Append(alterTableFunc());
         _builder.Append($$"""
-                          .DropConstraint({{GetNameof(expression.AssociatedName, expression.Name)}}, "{{expression.Name}}")
+                          .DropConstraint({{GetNameof(expression.AssociatedName, expression.Name)}}, {{ToStringLiteral(expression.Name)}})
                           .ExecuteAsync();
                           """);
+        _builder.AppendLine();
     }
 
     private void Visit(Func<string> alterTableFunc, DvlSqlRenameColumnExpression expression, string? tableAssociatedName)
     {
         _builder.Append(alterTableFunc());
         _builder.Append($$"""
-                          .RenameColumn({{GetColumnNameof(tableAssociatedName, expression.AssociatedName, expression.OldColumnName)}}, "{{expression.OldColumnName}}", "{{expression.NewColumnName}}")
+                          .RenameColumn({{GetColumnNameof(tableAssociatedName, expression.AssociatedName, expression.OldColumnName)}}, {{ToStringLiteral(expression.OldColumnName)}}, {{ToStringLiteral(expression.NewColumnName)}})
                           .ExecuteAsync();
                           """);
+        _builder.AppendLine();
     }
 
     private void Visit(Func<string> alterTableFunc, DvlSqlAlterColumnExpression expression, string? tableAssociatedName)
     {
         _builder.Append(alterTableFunc());
         _builder.Append($$"""
-                          .AlterColumn({{GetColumnNameof(tableAssociatedName, expression.AssociatedName, expression.Name)}}, "{{expression.Name}}")
-                            .AsType({{expression.Type}}, {{expression.Size}}, {{expression.Precision}}, {{expression.Scale}})
+                          .AlterColumn({{GetColumnNameof(tableAssociatedName, expression.AssociatedName, expression.Name)}}, {{ToStringLiteral(expression.Name)}})
+                            .AsType({{FormatType(expression.Type)}}, {{FormatNullable(expression.Size)}}, {{FormatNullable(expression.Precision)}}, {{FormatNullable(expression.Scale)}})
                             .{{(expression.IsNull ? "AsNull" : "AsNotNull")}}()
                           """);
         
@@ -94,6 +111,7 @@ public class DvlSqlPostgreCodeBuilder : ICodeBuilder
         _builder.Append($$"""
                           .ExecuteAsync();
                           """);
+        _builder.AppendLine();
     }
 
     private void Visit(DvlSqlCreateColumnExpression expression, bool withExecute, Func<string>? alterTableFunc = null, string? tableAssociatedName = null)
@@ -102,8 +120,8 @@ public class DvlSqlPostgreCodeBuilder : ICodeBuilder
             _builder.Append(alterTableFunc());
         
         _builder.Append($$"""
-                          .WithColumn({{GetColumnNameof(tableAssociatedName, expression.AssociatedName, expression.Name)}}, "{{expression.Name}}")
-                            .AsType({{expression.Type}}, {{expression.Size}}, {{expression.Precision}}, {{expression.Scale}})
+                          .WithColumn({{GetColumnNameof(tableAssociatedName, expression.AssociatedName, expression.Name)}}, {{ToStringLiteral(expression.Name)}})
+                            .AsType({{FormatType(expression.Type)}}, {{FormatNullable(expression.Size)}}, {{FormatNullable(expression.Precision)}}, {{FormatNullable(expression.Scale)}})
                             .{{(expression.IsNull ? "AsNull" : "AsNotNull")}}()
                           """);
         
@@ -122,73 +140,78 @@ public class DvlSqlPostgreCodeBuilder : ICodeBuilder
             _builder.Append($$"""
                               .ExecuteAsync();
                               """);
+        if(withExecute)
+            _builder.AppendLine();
     }
 
     public void Visit(DvlSqlDropTableExpression expression)
     {
         _builder.Append($$"""
                           await {{_dvlSqlVariableName}}
-                                .DropTable({{GetNameof(expression.AssociatedName, expression.Name)}}, "{{expression.Name}}")
+                                .DropTable({{GetNameof(expression.AssociatedName, expression.Name)}}, {{ToStringLiteral(expression.Name)}})
                                 .ExecuteAsync();
                           """);
+        _builder.AppendLine();
     }
 
     public void Visit(DvlSqlRenameTableExpression expression)
     {
         _builder.Append($$"""
                           await {{_dvlSqlVariableName}}
-                                .RenameTable({{GetNameof(expression.AssociatedName, expression.OldTableName)}}, "{{expression.OldTableName}}", "{{expression.NewTableName}}")
+                                .RenameTable({{GetNameof(expression.AssociatedName, expression.OldTableName)}}, {{ToStringLiteral(expression.OldTableName)}}, {{ToStringLiteral(expression.NewTableName)}})
                                 .ExecuteAsync();
                           """);
+        _builder.AppendLine();
     }
 
     public void Visit(DvlSqlCreateTableExpression expression)
     {
         _builder.Append($$"""
                           await {{_dvlSqlVariableName}}
-                                .CreateTable({{GetNameof(expression.AssociatedName, expression.Name)}}, "{{expression.Name}}")
+                                .CreateTable({{GetNameof(expression.AssociatedName, expression.Name)}}, {{ToStringLiteral(expression.Name)}})
                           """);
         
         foreach(var columnExpression in expression.ColumnExpressions)
-            Visit(columnExpression, false);
+            Visit(columnExpression, false, tableAssociatedName: expression.AssociatedName);
         
         _builder.Append($$"""
                           .ExecuteAsync();
                           """);
+        _builder.AppendLine();
     }
 
     private void Visit(DvlSqlDefaultExpression expression)
     {
         _builder.Append($$"""
-                          .AsDefault("{{expression.Name}}", "{{expression.Value}}")
+                            .AsDefault({{ToStringLiteral(expression.Name)}}, {{ToStringLiteral(expression.Value)}})
                           """);
     }
 
     private void Visit(DvlSqlForeignKeyExpression expression)
     {
         _builder.Append($$"""
-                          .AsForeignKey("{{expression.Name}}", "{{expression.ReferenceTableName}}", "{{expression.ReferenceColumnName}}")
+                            .AsForeignKey({{ToStringLiteral(expression.Name)}}, {{ToStringLiteral(expression.ReferenceTableName)}}, {{ToStringLiteral(expression.ReferenceColumnName)}})
                           """);
     }
 
     private void Visit(DvlSqlIndexExpression expression)
     {
         _builder.Append($$"""
-                          .HasIndex("{{expression.Name}}")
+                            .HasIndex({{ToStringLiteral(expression.Name)}})
                           """);
     }
 
     private void Visit(DvlSqlPrimaryKeyExpression expression)
     {
         _builder.Append($$"""
-                          .AsPrimaryKey("{{expression.Name}}")
+                            .AsPrimaryKey({{ToStringLiteral(expression.Name)}})
                           """);
     }
 
     private void Visit(DvlSqlUniqueExpression expression)
     {
         _builder.Append($$"""
-                          .AsUnique("{{expression.Name}}")
+                            .AsUnique({{ToStringLiteral(expression.Name)}})
                           """);
     }
 
@@ -198,10 +221,56 @@ public class DvlSqlPostgreCodeBuilder : ICodeBuilder
     }
 
     private static string GetNameof(string? associatedName, string fallbackName)
-        => $"nameof({associatedName ?? fallbackName})";
+        => associatedName is null ? ToStringLiteral(fallbackName) : $"nameof({EscapeIdentifier(associatedName)})";
 
     private static string GetColumnNameof(string? tableAssociatedName, string? columnAssociatedName, string fallbackName)
         => tableAssociatedName is not null && columnAssociatedName is not null
-            ? $"nameof({tableAssociatedName}.{columnAssociatedName})"
-            : GetNameof(columnAssociatedName, fallbackName);
+            ? $"nameof({EscapeIdentifier(tableAssociatedName)}.{EscapeIdentifier(columnAssociatedName)})"
+            : columnAssociatedName is not null
+                ? $"nameof({EscapeIdentifier(columnAssociatedName)})"
+                : ToStringLiteral(fallbackName);
+
+    private static string FormatType(object? type) => type switch
+    {
+        null => "null",
+        System.Data.SqlDbType sqlDbType => $"SqlDbType.{sqlDbType}",
+        _ => type.ToString() ?? "null"
+    };
+
+    private static string FormatNullable<T>(T? value) where T : struct, IFormattable =>
+        value?.ToString(null, System.Globalization.CultureInfo.InvariantCulture) ?? "null";
+
+    private static string EscapeIdentifier(string identifier)
+    {
+        if (identifier.Length == 0 || !(char.IsLetter(identifier[0]) || identifier[0] == '_') ||
+            identifier.Skip(1).Any(character => !(char.IsLetterOrDigit(character) || character == '_')))
+            throw new ArgumentException($"'{identifier}' is not a valid C# identifier.", nameof(identifier));
+
+        return Keywords.Contains(identifier) ? $"@{identifier}" : identifier;
+    }
+
+    private static string ToStringLiteral(string value)
+    {
+        var literal = new StringBuilder(value.Length + 2).Append('"');
+        foreach (var character in value)
+        {
+            literal.Append(character switch
+            {
+                '\\' => "\\\\",
+                '"' => "\\\"",
+                '\0' => "\\0",
+                '\a' => "\\a",
+                '\b' => "\\b",
+                '\f' => "\\f",
+                '\n' => "\\n",
+                '\r' => "\\r",
+                '\t' => "\\t",
+                '\v' => "\\v",
+                _ when char.IsControl(character) => $"\\u{(int)character:x4}",
+                _ => character.ToString()
+            });
+        }
+
+        return literal.Append('"').ToString();
+    }
 }
