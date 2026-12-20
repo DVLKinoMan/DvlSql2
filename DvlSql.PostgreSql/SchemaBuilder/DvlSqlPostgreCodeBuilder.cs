@@ -15,38 +15,31 @@ public class DvlSqlPostgreCodeBuilder : ICodeBuilder
 
     public void Visit(DvlSqlAlterTableExpression expression)
     {
-        _builder.Append($$"""
-                          await {{_dvlSqlVariableName}}
-                                .AlterTable(nameof({{expression.AssociatedName}}), "{{expression.Name}}"))
-                                .ExecuteAsync();
-                          """);
-        
-        // Ordering is not needed because probably only one expression will not be null
         if(expression.DropColumnExpression is { } dropColumnExpression)
-            Visit(AlterTableFunc, dropColumnExpression);
+            Visit(AlterTableFunc, dropColumnExpression, expression.AssociatedName);
         if(expression.DropIndexExpression is { } dropIndexExpression)
             Visit(AlterTableFunc, dropIndexExpression);
         if(expression.DropConstraintExpression is { } dropConstraintExpression)
             Visit(AlterTableFunc, dropConstraintExpression);
         if(expression.RenameColumnExpression is { } renameColumnExpression)
-            Visit(AlterTableFunc, renameColumnExpression);
+            Visit(AlterTableFunc, renameColumnExpression, expression.AssociatedName);
         if(expression.AddColumnExpression is { } addColumnExpression)
-            Visit(addColumnExpression, true, AlterTableFunc);
+            Visit(addColumnExpression, true, AlterTableFunc, expression.AssociatedName);
         if(expression.AlterColumnExpression is { } alterColumnExpression)
-            Visit(AlterTableFunc, alterColumnExpression);
+            Visit(AlterTableFunc, alterColumnExpression, expression.AssociatedName);
 
         string AlterTableFunc() =>
             $$"""
               await {{_dvlSqlVariableName}}
-                    .AlterTable(nameof({{expression.AssociatedName}}), "{{expression.Name}}"))
+                    .AlterTable({{GetNameof(expression.AssociatedName, expression.Name)}}, "{{expression.Name}}")
               """;
     }
 
-    private void Visit(Func<string> alterTableFunc, DvlSqlDropColumnExpression expression)
+    private void Visit(Func<string> alterTableFunc, DvlSqlDropColumnExpression expression, string? tableAssociatedName)
     {
         _builder.Append(alterTableFunc());
         _builder.Append($$"""
-                          .DropColumn(nameof({{expression.AssociatedName}}), "{{expression.Name}}"))
+                          .DropColumn({{GetColumnNameof(tableAssociatedName, expression.AssociatedName, expression.Name)}}, "{{expression.Name}}")
                           .ExecuteAsync();
                           """);
     }
@@ -55,7 +48,7 @@ public class DvlSqlPostgreCodeBuilder : ICodeBuilder
     {
         _builder.Append(alterTableFunc());
         _builder.Append($$"""
-                          .DropIndex(nameof({{expression.AssociatedName}}), "{{expression.Name}}"))
+                          .DropIndex({{GetNameof(expression.AssociatedName, expression.Name)}}, "{{expression.Name}}")
                           .ExecuteAsync();
                           """);
     }
@@ -64,25 +57,25 @@ public class DvlSqlPostgreCodeBuilder : ICodeBuilder
     {
         _builder.Append(alterTableFunc());
         _builder.Append($$"""
-                          .DropConstraint(nameof({{expression.AssociatedName}}), "{{expression.Name}}"))
+                          .DropConstraint({{GetNameof(expression.AssociatedName, expression.Name)}}, "{{expression.Name}}")
                           .ExecuteAsync();
                           """);
     }
 
-    private void Visit(Func<string> alterTableFunc, DvlSqlRenameColumnExpression expression)
+    private void Visit(Func<string> alterTableFunc, DvlSqlRenameColumnExpression expression, string? tableAssociatedName)
     {
         _builder.Append(alterTableFunc());
         _builder.Append($$"""
-                          .RenameColumn(nameof({{expression.AssociatedName}}), "{{expression.OldColumnName}}", "{{expression.NewColumnName}}"))
+                          .RenameColumn({{GetColumnNameof(tableAssociatedName, expression.AssociatedName, expression.OldColumnName)}}, "{{expression.OldColumnName}}", "{{expression.NewColumnName}}")
                           .ExecuteAsync();
                           """);
     }
 
-    private void Visit(Func<string> alterTableFunc, DvlSqlAlterColumnExpression expression)
+    private void Visit(Func<string> alterTableFunc, DvlSqlAlterColumnExpression expression, string? tableAssociatedName)
     {
         _builder.Append(alterTableFunc());
         _builder.Append($$"""
-                          .AlterColumn(nameof({{expression.AssociatedName}}), "{{expression.Name}}"))
+                          .AlterColumn({{GetColumnNameof(tableAssociatedName, expression.AssociatedName, expression.Name)}}, "{{expression.Name}}")
                             .AsType({{expression.Type}}, {{expression.Size}}, {{expression.Precision}}, {{expression.Scale}})
                             .{{(expression.IsNull ? "AsNull" : "AsNotNull")}}()
                           """);
@@ -103,13 +96,13 @@ public class DvlSqlPostgreCodeBuilder : ICodeBuilder
                           """);
     }
 
-    private void Visit(DvlSqlCreateColumnExpression expression, bool withExecute, Func<string>? alterTableFunc = null)
+    private void Visit(DvlSqlCreateColumnExpression expression, bool withExecute, Func<string>? alterTableFunc = null, string? tableAssociatedName = null)
     {
         if(alterTableFunc is not null)
             _builder.Append(alterTableFunc());
         
         _builder.Append($$"""
-                          .WithColumn(nameof({{expression.AssociatedName}}), "{{expression.Name}}"))
+                          .WithColumn({{GetColumnNameof(tableAssociatedName, expression.AssociatedName, expression.Name)}}, "{{expression.Name}}")
                             .AsType({{expression.Type}}, {{expression.Size}}, {{expression.Precision}}, {{expression.Scale}})
                             .{{(expression.IsNull ? "AsNull" : "AsNotNull")}}()
                           """);
@@ -135,7 +128,7 @@ public class DvlSqlPostgreCodeBuilder : ICodeBuilder
     {
         _builder.Append($$"""
                           await {{_dvlSqlVariableName}}
-                                .DropTable(nameof({{expression.AssociatedName}}), "{{expression.Name}}"))
+                                .DropTable({{GetNameof(expression.AssociatedName, expression.Name)}}, "{{expression.Name}}")
                                 .ExecuteAsync();
                           """);
     }
@@ -144,7 +137,7 @@ public class DvlSqlPostgreCodeBuilder : ICodeBuilder
     {
         _builder.Append($$"""
                           await {{_dvlSqlVariableName}}
-                                .RenameTable(nameof({{expression.AssociatedName}}), "{{expression.OldTableName}}", "{{expression.NewTableName}}"))
+                                .RenameTable({{GetNameof(expression.AssociatedName, expression.OldTableName)}}, "{{expression.OldTableName}}", "{{expression.NewTableName}}")
                                 .ExecuteAsync();
                           """);
     }
@@ -153,7 +146,7 @@ public class DvlSqlPostgreCodeBuilder : ICodeBuilder
     {
         _builder.Append($$"""
                           await {{_dvlSqlVariableName}}
-                                .CreateTable(nameof({{expression.AssociatedName}}), "{{expression.Name}}"))
+                                .CreateTable({{GetNameof(expression.AssociatedName, expression.Name)}}, "{{expression.Name}}")
                           """);
         
         foreach(var columnExpression in expression.ColumnExpressions)
@@ -167,35 +160,35 @@ public class DvlSqlPostgreCodeBuilder : ICodeBuilder
     private void Visit(DvlSqlDefaultExpression expression)
     {
         _builder.Append($$"""
-                          .AsDefault("{{expression.Name}}", "{{expression.Value}}")))
+                          .AsDefault("{{expression.Name}}", "{{expression.Value}}")
                           """);
     }
 
     private void Visit(DvlSqlForeignKeyExpression expression)
     {
         _builder.Append($$"""
-                          .AsForeignKey("{{expression.Name}}", "{{expression.ReferenceTableName}}"), "{{expression.ReferenceColumnName}}")))
+                          .AsForeignKey("{{expression.Name}}", "{{expression.ReferenceTableName}}", "{{expression.ReferenceColumnName}}")
                           """);
     }
 
     private void Visit(DvlSqlIndexExpression expression)
     {
         _builder.Append($$"""
-                          .HasIndex("{{expression.Name}}"))
+                          .HasIndex("{{expression.Name}}")
                           """);
     }
 
     private void Visit(DvlSqlPrimaryKeyExpression expression)
     {
         _builder.Append($$"""
-                          .AsPrimaryKey("{{expression.Name}}")))
+                          .AsPrimaryKey("{{expression.Name}}")
                           """);
     }
 
     private void Visit(DvlSqlUniqueExpression expression)
     {
         _builder.Append($$"""
-                          .AsUnique("{{expression.Name}}")))
+                          .AsUnique("{{expression.Name}}")
                           """);
     }
 
@@ -203,4 +196,12 @@ public class DvlSqlPostgreCodeBuilder : ICodeBuilder
     {
         return _builder.ToString();
     }
+
+    private static string GetNameof(string? associatedName, string fallbackName)
+        => $"nameof({associatedName ?? fallbackName})";
+
+    private static string GetColumnNameof(string? tableAssociatedName, string? columnAssociatedName, string fallbackName)
+        => tableAssociatedName is not null && columnAssociatedName is not null
+            ? $"nameof({tableAssociatedName}.{columnAssociatedName})"
+            : GetNameof(columnAssociatedName, fallbackName);
 }

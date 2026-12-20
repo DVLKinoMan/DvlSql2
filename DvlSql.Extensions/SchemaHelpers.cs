@@ -56,7 +56,11 @@ public static class SchemaHelpers
                 DvlSqlAlterTableExpression GetAlterTableExpression()
                     => alterTableExpression ??= new DvlSqlAlterTableExpression(secondTableExpression.Name, secondTableExpression.AssociatedName);
             }
-            else yield return new DvlSqlDropTableExpression(firstColumnExpression.Name, firstColumnExpression.AssociatedName);
+            else
+                yield return new DvlSqlAlterTableExpression(secondTableExpression.Name, secondTableExpression.AssociatedName)
+                {
+                    DropColumnExpression = new DvlSqlDropColumnExpression(firstColumnExpression.Name, firstColumnExpression.AssociatedName)
+                };
         }
 
         foreach (var (associatedName, secondColumnExpression) in columnsFromSecondTableDict)
