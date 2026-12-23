@@ -13,7 +13,7 @@ This package does not provide a database implementation. Use a provider such as 
 Requires .NET 8.0 or later. NuGet installs DvlSql as a dependency.
 
 ```powershell
-dotnet add package DvlSql.Extensions --version 4.3.6
+dotnet add package DvlSql.Extensions --version 4.3.7
 ```
 
 ## Example

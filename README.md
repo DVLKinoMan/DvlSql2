@@ -8,10 +8,10 @@
 
 | Package | Version | Description |
 |---|---|---|
-| `DvlSql` | 4.3.6 | Core abstractions, interfaces, and SQL expressions |
-| `DvlSql.Extensions` | 4.3.6 | Helper extensions and SQL type factories |
-| `DvlSql.SqlServer` | 4.3.6 (prepared for release) | MS SQL Server implementation (uses `Microsoft.Data.SqlClient`) |
-| `DvlSql.PostgreSql` | 0.5.1 (prepared for release) | PostgreSQL implementation (uses `Npgsql`) |
+| `DvlSql` | 4.3.7 | Core abstractions, interfaces, and SQL expressions |
+| `DvlSql.Extensions` | 4.3.7 | Helper extensions and SQL type factories |
+| `DvlSql.SqlServer` | 4.3.7 (prepared for release) | MS SQL Server implementation (uses `Microsoft.Data.SqlClient`) |
+| `DvlSql.PostgreSql` | 0.5.2 (prepared for release) | PostgreSQL implementation (uses `Npgsql`) |
 
 ---
 
@@ -33,12 +33,12 @@ DvlSql2/
 
 ### MS SQL Server
 ```powershell
-NuGet\Install-Package DvlSql.SqlServer -Version 4.3.0
+NuGet\Install-Package DvlSql.SqlServer -Version 4.3.7
 ```
 
 ### PostgreSQL
 ```powershell
-NuGet\Install-Package DvlSql.PostgreSql -Version 0.1.0
+NuGet\Install-Package DvlSql.PostgreSql -Version 0.5.2
 ```
 
 ---

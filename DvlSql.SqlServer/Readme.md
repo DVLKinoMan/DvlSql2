@@ -7,7 +7,7 @@ DvlSql.SqlServer is the SQL Server provider for [DvlSql](https://www.nuget.org/p
 Requires .NET 8.0 or later and access to SQL Server. NuGet installs DvlSql and DvlSql.Extensions as dependencies.
 
 ```powershell
-dotnet add package DvlSql.SqlServer --version 4.3.6
+dotnet add package DvlSql.SqlServer --version 4.3.7
 ```
 
 ## Example

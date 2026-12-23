@@ -9,7 +9,7 @@ This package contains abstractions, not a database implementation. To execute qu
 Requires .NET 8.0 or later.
 
 ```powershell
-dotnet add package DvlSql --version 4.3.6
+dotnet add package DvlSql --version 4.3.7
 ```
 
 DvlSql also depends on the external `SystemNET.Exts` NuGet package.

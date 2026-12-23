@@ -7,7 +7,7 @@ DvlSql.PostgreSql is the PostgreSQL provider for [DvlSql](https://www.nuget.org/
 Requires .NET 8.0 or later and access to PostgreSQL. NuGet installs DvlSql and DvlSql.Extensions as dependencies.
 
 ```powershell
-dotnet add package DvlSql.PostgreSql --version 0.5.1
+dotnet add package DvlSql.PostgreSql --version 0.5.2
 ```
 
 ## Example
