@@ -80,6 +80,9 @@ partial class DvlSqlMs
                         })
                 );
 
+        if (columnRows.Count == 0)
+            return new List<DvlSqlCreateTableExpression>();
+
         // 2. Build the table expressions
         var result = columnRows
             .GroupBy(c => (c.SchemaName, c.TableName))
