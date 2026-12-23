@@ -64,9 +64,9 @@ internal static class Exts
             SqlDbType.Money => "MONEY",
             SqlDbType.NChar => $"CHAR({size ?? 1})",
             SqlDbType.NText => "TEXT",
-            SqlDbType.NVarChar => size == -1
+            SqlDbType.NVarChar => size is null or -1
                 ? "TEXT"
-                : $"VARCHAR({size ?? 1})",
+                : $"VARCHAR({size})",
             SqlDbType.Real => "REAL",
             SqlDbType.SmallDateTime => "TIMESTAMP",
             SqlDbType.SmallInt => "SMALLINT",
@@ -79,9 +79,9 @@ internal static class Exts
             SqlDbType.TinyInt => "SMALLINT",
             SqlDbType.UniqueIdentifier => "UUID",
             SqlDbType.VarBinary => "BYTEA",
-            SqlDbType.VarChar => size == -1
+            SqlDbType.VarChar => size is null or -1
                 ? "TEXT"
-                : $"VARCHAR({size ?? 1})",
+                : $"VARCHAR({size})",
             SqlDbType.Variant => "TEXT",
             SqlDbType.Xml => "XML",
             _ => throw new NotSupportedException($"Unsupported SqlDbType: {type}")

@@ -8,6 +8,8 @@ namespace DvlSql.PostgreSql;
 
 partial class DvlPostgreSql
 {
+    private static string AsExp(string field, string alias) => $"{field} AS \"{alias.Replace("\"", "\"\"", StringComparison.Ordinal)}\"";
+
     private static SqlDbType GetSqlDbType(string dataType) =>
         dataType.Trim().ToLowerInvariant() switch
         {

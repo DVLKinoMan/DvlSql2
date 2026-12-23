@@ -57,6 +57,7 @@ public class DvlSqlTableAlterer : ITableAlterer, IColumnAlterer
         columnExp.Type = type.SqlDbType;
         columnExp.Size = type.Size;
         columnExp.Precision = type.Precision;
+        columnExp.Scale = type.Scale;
         return this;
     }
 
@@ -66,6 +67,7 @@ public class DvlSqlTableAlterer : ITableAlterer, IColumnAlterer
         columnExp.Type = type;
         columnExp.Size = size;
         columnExp.Precision = precision;
+        columnExp.Scale = scale;
         return this;
     }
 
@@ -130,7 +132,7 @@ public class DvlSqlTableAlterer : ITableAlterer, IColumnAlterer
     public async Task ExecuteAsync(int? timeout = null, CancellationToken cancellationToken = default)
     {
         // Handle unique indexes
-        var columnExp = GetColumnExpression();
+        DvlSqlColumnExpression? columnExp = _alterTableExpression.AlterColumnExpression ?? (DvlSqlColumnExpression?)_alterTableExpression.AddColumnExpression;
         if (columnExp?.UniqueExpression is not null &&
             columnExp.IndexExpression is not null)
         {

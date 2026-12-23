@@ -41,6 +41,7 @@ internal class DvlSqlTableCreator : ITableCreator, IColumnCreator
         _currentCreateColumn.Type = type.SqlDbType;
         _currentCreateColumn.Size = type.Size;
         _currentCreateColumn.Precision = type.Precision;
+        _currentCreateColumn.Scale = type.Scale;
         return this;
     }
 
@@ -49,6 +50,7 @@ internal class DvlSqlTableCreator : ITableCreator, IColumnCreator
         _currentCreateColumn.Type = type;
         _currentCreateColumn.Size = size;
         _currentCreateColumn.Precision = precision;
+        _currentCreateColumn.Scale = scale;
         return this;
     }
 

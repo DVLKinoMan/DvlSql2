@@ -11,13 +11,13 @@ internal class DvlSqlCreateTableBuilder(StringBuilder command) : ICreateTableVis
     {
         this._command.AppendLine($"CREATE TABLE {expression.Name}");
         this._command.AppendLine("(");
-        foreach (var columnExpression in expression.ColumnExpressions)
+        for (var index = 0; index < expression.ColumnExpressions.Count; index++)
         {
-            columnExpression.Accept(this);
-            this._command.Append(',');
-            this._command.Append(Environment.NewLine);
+            if (index > 0)
+                this._command.AppendLine(",");
+            expression.ColumnExpressions[index].Accept(this);
         }
-        this._command.Remove(_command.Length - 1, 1);
+        this._command.AppendLine();
         this._command.AppendLine(");");
         
         // Handle indexes separately (SQL Server style)
@@ -68,7 +68,7 @@ internal class DvlSqlCreateTableBuilder(StringBuilder command) : ICreateTableVis
 
     public void Visit(DvlSqlForeignKeyExpression expression)
     {
-        _command.Append($" CONSTRAINT {expression.Name} FOREIGN KEY REFERENCES {expression.ReferenceTableName}({expression.ReferenceColumnName})");
+        _command.Append($" CONSTRAINT {expression.Name} REFERENCES {expression.ReferenceTableName}({expression.ReferenceColumnName})");
     }
 
     public void Visit(DvlSqlIndexExpression expression)

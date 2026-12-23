@@ -36,4 +36,36 @@ public class SchemaTransactions
         connection.Verify(c => c.RollbackAsync(It.IsAny<CancellationToken>()), commit ? Times.Never : Times.Once);
         connection.Verify(c => c.DisposeAsync(), Times.Once);
     }
+
+    [Test]
+    public void CreateTableEmitsValidColumnListAndForeignKey()
+    {
+        var connection = new Mock<IDvlSqlConnection>();
+        var sql = new DvlPostgreSql(connection.Object, new DvlSqlOptions("unused"));
+
+        var statement = sql.CreateTable("Phones")
+            .WithColumn("Label").AsType(SqlDbType.NVarChar).AsNotNull()
+            .WithColumn("PersonId").AsType(SqlDbType.Int).AsForeignKey("FK_Phone_Person", "Persons", "Id")
+            .ToString();
+
+        Assert.That(statement, Does.Contain("Label TEXT NOT NULL,"));
+        Assert.That(statement, Does.Contain("PersonId INTEGER NULL CONSTRAINT FK_Phone_Person REFERENCES Persons(Id)"));
+        Assert.That(statement, Does.Not.Contain($",{Environment.NewLine});"));
+    }
+
+    [Test]
+    public async Task DropColumnExecutesWithoutAnAlterColumnExpression()
+    {
+        var connection = new Mock<IDvlSqlConnection>();
+        connection.Setup(c => c.ConnectAsync(It.IsAny<Func<IDvlSqlCommand, Task<int>>>(), It.IsAny<string>(),
+                It.IsAny<CommandType>(), It.IsAny<DvlSqlParameter[]?>()))
+            .ReturnsAsync(1);
+        var sql = new DvlPostgreSql(connection.Object, new DvlSqlOptions("unused"));
+
+        await sql.AlterTable("Phones").DropColumn("Rank").ExecuteAsync();
+
+        connection.Verify(c => c.ConnectAsync(It.IsAny<Func<IDvlSqlCommand, Task<int>>>(),
+            It.Is<string>(text => text.Contains("ALTER TABLE Phones DROP COLUMN Rank")),
+            It.IsAny<CommandType>(), It.IsAny<DvlSqlParameter[]?>()), Times.Once);
+    }
 }
