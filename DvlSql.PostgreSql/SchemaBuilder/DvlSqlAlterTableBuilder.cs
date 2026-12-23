@@ -63,9 +63,11 @@ internal class DvlSqlAlterTableBuilder(StringBuilder command) : IAlterTableVisit
         if (expression.Type != null)
         {
             _command.AppendLine(
+                $"ALTER TABLE {_currentTable} ALTER COLUMN {expression.Name} TYPE " +
+                $"{Exts.ToSqlString(expression.Type.Value, expression.Size, expression.Precision, expression.Scale)};");
+            _command.AppendLine(
                 $"ALTER TABLE {_currentTable} ALTER COLUMN {expression.Name} " +
-                $"{Exts.ToSqlString(expression.Type.Value, expression.Size, expression.Precision, expression.Scale)} " +
-                $"{(expression.IsNull ? "NULL" : "NOT NULL")};");
+                $"{(expression.IsNull ? "DROP" : "SET")} NOT NULL;");
         }
 
         // DEFAULT (must be separate)

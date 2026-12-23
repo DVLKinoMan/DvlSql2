@@ -53,6 +53,19 @@ public class SchemaTransactions
         Assert.That(statement, Does.Not.Contain($",{Environment.NewLine});"));
     }
 
+    [TestCase(true, "DROP")]
+    [TestCase(false, "SET")]
+    public void AlterStringColumnUsesPostgreSqlTypeAndNullabilitySyntax(bool nullable, string nullabilityAction)
+    {
+        var connection = new Mock<IDvlSqlConnection>();
+        var sql = new DvlPostgreSql(connection.Object, new DvlSqlOptions("unused"));
+        var column = sql.AlterTable("Phones").AlterColumn("Label").AsType(SqlDbType.NVarChar, 20);
+        var statement = (nullable ? column.AsNull() : column.AsNotNull()).ToString();
+
+        Assert.That(statement, Does.Contain("ALTER TABLE Phones ALTER COLUMN Label TYPE VARCHAR(20);"));
+        Assert.That(statement, Does.Contain($"ALTER TABLE Phones ALTER COLUMN Label {nullabilityAction} NOT NULL;"));
+    }
+
     [Test]
     public async Task DropColumnExecutesWithoutAnAlterColumnExpression()
     {
