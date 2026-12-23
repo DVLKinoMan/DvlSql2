@@ -84,6 +84,9 @@ public static class SchemaHelpers
         if (columnExpression.AssociatedName != modifiedColumnExpression.AssociatedName)
             yield break;
 
+        if (columnExpression.IsIdentity != modifiedColumnExpression.IsIdentity)
+            throw new InvalidOperationException($"Changing identity on existing column '{modifiedColumnExpression.Name}' requires a manual migration and snapshot update.");
+
         DvlSqlAlterColumnExpression? alterColumnExpression = null;
         if (columnExpression.Name != modifiedColumnExpression.Name)
             alterTableExpressionFunc().RenameColumnExpression = new DvlSqlRenameColumnExpression(columnExpression.Name,

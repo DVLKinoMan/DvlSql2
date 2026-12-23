@@ -4,7 +4,7 @@
         <TargetFramework>net8.0</TargetFramework>
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
-        <Version>4.3.6</Version>
+        <Version>4.3.7</Version>
         <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
         <Company>David Dvali</Company>
         <Authors>David Dvali</Authors>
@@ -15,8 +15,8 @@
         <PackageReadmeFile>Readme.md</PackageReadmeFile>
         <PackageReleaseNotes>Updated DvlSql dependencies and package documentation.</PackageReleaseNotes>
         <PackageLicenseFile>license.txt</PackageLicenseFile>
-        <AssemblyVersion>4.3.6</AssemblyVersion>
-        <FileVersion>4.3.6</FileVersion>
+        <AssemblyVersion>4.3.7</AssemblyVersion>
+        <FileVersion>4.3.7</FileVersion>
     </PropertyGroup>
     <ItemGroup>
         <PackageReference Include="Microsoft.Data.SqlClient" Version="5.2.2"/>
@@ -38,7 +38,7 @@
     </ItemGroup>
 
     <ItemGroup>
-        <PackageReference Include="DvlSql" Version="4.3.6" />
-        <PackageReference Include="DvlSql.Extensions" Version="4.3.6" />
+        <ProjectReference Include="..\DvlSql\DvlSql.csproj" />
+        <ProjectReference Include="..\DvlSql.Extensions\DvlSql.Extensions.csproj" />
     </ItemGroup>
 </Project>

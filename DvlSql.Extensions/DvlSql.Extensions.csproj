@@ -5,7 +5,7 @@
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
         <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
-        <Version>4.3.6</Version>
+        <Version>4.3.7</Version>
         <Authors>David Dvali</Authors>
         <RepositoryUrl>https://github.com/DVLKinoMan/DvlSql2</RepositoryUrl>
         <PackageProjectUrl>https://github.com/DVLKinoMan/DvlSql2</PackageProjectUrl>
@@ -13,8 +13,8 @@
         <PackageReadmeFile>Readme.md</PackageReadmeFile>
         <PackageReleaseNotes>Updated the DvlSql dependency and package documentation.</PackageReleaseNotes>
         <PackageLicenseFile>license.txt</PackageLicenseFile>
-        <AssemblyVersion>4.3.6</AssemblyVersion>
-        <FileVersion>4.3.6</FileVersion>
+        <AssemblyVersion>4.3.7</AssemblyVersion>
+        <FileVersion>4.3.7</FileVersion>
     </PropertyGroup>
 
     <ItemGroup>
@@ -29,7 +29,7 @@
     </ItemGroup>
 
     <ItemGroup>
-        <PackageReference Include="DvlSql" Version="4.3.6" />
+        <ProjectReference Include="..\DvlSql\DvlSql.csproj" />
     </ItemGroup>
 
 </Project>

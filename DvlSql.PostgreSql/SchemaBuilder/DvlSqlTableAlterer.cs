@@ -85,6 +85,14 @@ public class DvlSqlTableAlterer : ITableAlterer, IColumnAlterer
         return this;
     }
 
+    public IColumnAlterer AsIdentity()
+    {
+        if (_alterTableExpression.AddColumnExpression is null)
+            throw new InvalidOperationException("Identity can only be specified when adding a column.");
+        _alterTableExpression.AddColumnExpression.IsIdentity = true;
+        return this;
+    }
+
     public IColumnAlterer AsUnique(string name)
     {
         var columnExp = GetColumnExpression();

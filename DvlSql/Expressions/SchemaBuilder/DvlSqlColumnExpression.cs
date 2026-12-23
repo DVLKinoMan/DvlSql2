@@ -11,6 +11,7 @@ public abstract class DvlSqlColumnExpression(string name, string? associatedName
     public byte? Precision { get; set; }
     public byte? Scale { get; set; }
     public bool IsNull { get; set; } = true;
+    public bool IsIdentity { get; set; }
     public DvlSqlPrimaryKeyExpression? PrimaryKeyExpression { get; set; }
     public DvlSqlDefaultExpression? DefaultExpression { get; set; }
     public DvlSqlForeignKeyExpression? ForeignKeyExpression { get; set; }

@@ -37,6 +37,7 @@ internal class DvlSqlAlterTableBuilder(StringBuilder command) : IAlterTableVisit
             $"ALTER TABLE {_currentTable}{Environment.NewLine}" +
             $"ADD {expression.Name} " +
             $"{Exts.ToSqlString(expression.Type.Value, expression.Size, expression.Precision, expression.Scale)} " +
+            $"{(expression.IsIdentity ? "IDENTITY(1,1) " : "")}" +
             $"{(expression.IsNull ? "NULL" : "NOT NULL")}");
 
         var createBuilder = new DvlSqlCreateTableBuilder(this._command);

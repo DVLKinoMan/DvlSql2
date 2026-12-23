@@ -4,7 +4,7 @@
         <TargetFramework>net8.0</TargetFramework>
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
-        <Version>4.3.6</Version>
+        <Version>4.3.7</Version>
         <Authors>Daviti Dvali</Authors>
         <RepositoryUrl>https://github.com/DVLKinoMan/DvlSql2</RepositoryUrl>
         <PackageProjectUrl>https://github.com/DVLKinoMan/DvlSql2</PackageProjectUrl>
@@ -12,8 +12,8 @@
         <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
         <PackageReleaseNotes>Updated package metadata and documentation.</PackageReleaseNotes>
         <PackageTags>dsl, sql, Linq</PackageTags>
-        <AssemblyVersion>4.3.6</AssemblyVersion>
-        <FileVersion>4.3.6</FileVersion>
+        <AssemblyVersion>4.3.7</AssemblyVersion>
+        <FileVersion>4.3.7</FileVersion>
         <PackageLicenseFile>license.txt</PackageLicenseFile>
         <PackageReadmeFile>Readme.md</PackageReadmeFile>
     </PropertyGroup>

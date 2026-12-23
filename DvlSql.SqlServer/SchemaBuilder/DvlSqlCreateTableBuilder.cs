@@ -36,6 +36,8 @@ internal class DvlSqlCreateTableBuilder(StringBuilder command) : ICreateTableVis
                 expression.Precision,
                 expression.Scale));
 
+        if (expression.IsIdentity)
+            this._command.Append(" IDENTITY(1,1)");
         this._command.Append(expression.IsNull ? " NULL" : " NOT NULL");
 
         // DEFAULT

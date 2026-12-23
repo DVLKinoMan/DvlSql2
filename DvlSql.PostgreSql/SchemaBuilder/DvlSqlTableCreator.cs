@@ -66,6 +66,12 @@ internal class DvlSqlTableCreator : ITableCreator, IColumnCreator
         return this;
     }
 
+    public IColumnCreator AsIdentity()
+    {
+        _currentCreateColumn.IsIdentity = true;
+        return this;
+    }
+
     public IColumnCreator AsUnique(string name)
     {
         _currentCreateColumn.UniqueExpression = new(name, _currentCreateColumn.Name);

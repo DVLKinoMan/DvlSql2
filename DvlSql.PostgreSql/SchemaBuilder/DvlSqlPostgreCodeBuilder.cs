@@ -129,7 +129,9 @@ public class DvlSqlPostgreCodeBuilder : ICodeBuilder
                             .AsType({{FormatType(expression.Type)}}, {{FormatNullable(expression.Size)}}, {{FormatNullable(expression.Precision)}}, {{FormatNullable(expression.Scale)}})
                             .{{(expression.IsNull ? "AsNull" : "AsNotNull")}}()
                           """);
-        
+        if (expression.IsIdentity)
+            _builder.Append(".AsIdentity()");
+
         if (expression.IndexExpression is { } indexExpression)
             Visit(indexExpression);
         if (expression.PrimaryKeyExpression is { } primaryKeyExpression)

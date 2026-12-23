@@ -8,6 +8,7 @@ public interface IColumnAlterer : ISchemaExecutable
     IColumnAlterer AsType(SqlDbType type, int? size = null, byte? precision = null, byte? scale = null);
     IColumnAlterer AsNotNull();
     IColumnAlterer AsNull();
+    IColumnAlterer AsIdentity();
     IColumnAlterer AsUnique(string name);
     IColumnAlterer AsDefault(string name, string defaultValue);
     IColumnAlterer AsPrimaryKey(string name);
