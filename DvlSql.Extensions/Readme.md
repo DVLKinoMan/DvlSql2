@@ -1,30 +1,40 @@
-DvlSql.Extensions
+# DvlSql.Extensions
 
+DvlSql.Extensions provides helpers for [DvlSql](https://www.nuget.org/packages/DvlSql/):
 
-Overview
-DvlSql.Extensions is a extensions library for DvlSql
+- Factories for SQL expressions and typed SQL values.
+- Data reader mapping helpers.
+- Schema and migration expression helpers.
 
-Features
-Feature 1: Creating DvlSqlExpressions more easily
-Feature 2: Added Filter classes for joining and where expressions
-Feature 3: Added DataReaders
+This package does not provide a database implementation. Use a provider such as [DvlSql.SqlServer](https://www.nuget.org/packages/DvlSql.SqlServer/) or [DvlSql.PostgreSql](https://www.nuget.org/packages/DvlSql.PostgreSql/) to execute queries.
 
-Installation
-You can install DvlSql.Extensions via NuGet package manager:
+## Installation
 
-NuGet\Install-Package DvlSql.Extensions -Version 4.3.0
+Requires .NET 8.0 or later. NuGet installs DvlSql as a dependency.
 
-Documentation
-For detailed documentation and examples, please visit https://github.com/DVLKinoMan/DvlSql.SqlServer
+```powershell
+dotnet add package DvlSql.Extensions --version 4.3.6
+```
 
-Contributing
-Contributions are welcome! 
+## Example
 
-License
-This project is licensed.
+Given an `IDvlSql` instance supplied by a configured provider, use an expression helper to filter a query:
 
-Support
-For support or questions, please create an issue here.
+```csharp
+using DvlSql;
+using static DvlSql.ExpressionHelpers;
 
-Credits
-This project was inspired by Linq and lazyness of creating Ado.Net code for queries
+async Task<List<string?>> GetNamesAsync(IDvlSql sql)
+{
+    return await sql.From("Words")
+        .Where(ConstantExpCol("Id") == 42)
+        .Select("Name")
+        .ToListAsync(reader => reader["Name"].ToString());
+}
+```
+
+See the [repository](https://github.com/DVLKinoMan/DvlSql2) for provider setup and more examples. Report questions or problems in [GitHub Issues](https://github.com/DVLKinoMan/DvlSql2/issues).
+
+## License
+
+See the [license terms](https://github.com/DVLKinoMan/DvlSql2/blob/master/DvlSql.Extensions/license.txt) included with this package.

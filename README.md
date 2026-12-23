@@ -8,10 +8,10 @@
 
 | Package | Version | Description |
 |---|---|---|
-| `DvlSql` | 4.3.0 | Core abstractions, interfaces, and SQL expressions |
-| `DvlSql.Extensions` | 4.3.0 | Helper extensions and SQL type factories |
-| `DvlSql.SqlServer` | 4.3.0 | MS SQL Server implementation (uses `Microsoft.Data.SqlClient`) |
-| `DvlSql.PostgreSql` | 0.1.0 | PostgreSQL implementation (uses `Npgsql`) |
+| `DvlSql` | 4.3.6 | Core abstractions, interfaces, and SQL expressions |
+| `DvlSql.Extensions` | 4.3.6 | Helper extensions and SQL type factories |
+| `DvlSql.SqlServer` | 4.3.6 (prepared for release) | MS SQL Server implementation (uses `Microsoft.Data.SqlClient`) |
+| `DvlSql.PostgreSql` | 0.5.1 (prepared for release) | PostgreSQL implementation (uses `Npgsql`) |
 
 ---
 
@@ -58,9 +58,12 @@ var sql = new DvlSqlMs(new() { ConnectionString = "your_connection_string" });
 ### PostgreSQL
 
 ```csharp
+using DvlSql;
 using DvlSql.PostgreSql;
 
-var sql = new DvlPostgreSql("Host=localhost;Username=postgres;Password=secret;Database=mydb");
+var connectionString = Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING")
+    ?? throw new InvalidOperationException("Set POSTGRES_CONNECTION_STRING first.");
+var sql = new DvlPostgreSql(new DvlSqlOptions(connectionString));
 ```
 
 ---
@@ -184,8 +187,8 @@ var result = await sql.From("dbo.Words")
 ### Dependency Injection (SQL Server)
 
 ```csharp
-// In Program.cs / Startup.cs
-services.AddDvlSqlSqlServer(options =>
+// In Program.cs / Startup.cs (with logging services registered)
+services.AddDvlSqlMS(options =>
 {
     options.ConnectionString = "your_connection_string";
 });

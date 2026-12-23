@@ -1,31 +1,38 @@
-DvlSql
+# DvlSql
 
+DvlSql provides the core interfaces and SQL expressions for a fluent, LINQ-like SQL API. It defines operations for queries, inserts, updates, deletes, stored procedures, transactions, and schema building.
 
-Overview
-DvlSql is a powerful and easy-to-use library for creating select, update, insert, delete statements for sql. It contains sql expressions and abstractions which allow to use those statements in System.Linq type syntax. It is only abstractions. For actual implemented version for MS Sql you can see DvlSql.SqlServer package.
+This package contains abstractions, not a database implementation. To execute queries, use a provider such as [DvlSql.SqlServer](https://www.nuget.org/packages/DvlSql.SqlServer/) or [DvlSql.PostgreSql](https://www.nuget.org/packages/DvlSql.PostgreSql/).
 
-Features
-Feature 1: Selects for sql
-Feature 2: Insert statements for sql
-Feature 3: Update statements for sql
-Feature 4: Delete statements for sql
+## Installation
 
-Installation
-You can install DvlSql via NuGet package manager:
+Requires .NET 8.0 or later.
 
-NuGet\Install-Package DvlSql -Version 4.3.0
+```powershell
+dotnet add package DvlSql --version 4.3.6
+```
 
-Documentation
-For detailed documentation and examples, please visit https://github.com/DVLKinoMan/DvlSql.SqlServer
+DvlSql also depends on the external `SystemNET.Exts` NuGet package.
 
-Contributing
-Contributions are welcome! 
+## Example
 
-License
-This project is licensed.
+Given an `IDvlSql` instance supplied by a configured provider, query a table using the core interfaces and expressions:
 
-Support
-For support or questions, please create an issue here.
+```csharp
+using DvlSql;
+using DvlSql.Expressions;
 
-Credits
-This project was inspired by Linq and lazyness of creating Ado.Net code for queries
+async Task<List<string?>> GetNamesAsync(IDvlSql sql)
+{
+    return await sql.From("Words")
+        .Where(new DvlSqlConstantColumnExpression("Id") == 42)
+        .Select("Name")
+        .ToListAsync(reader => reader["Name"].ToString());
+}
+```
+
+See the [repository](https://github.com/DVLKinoMan/DvlSql2) for provider setup and more examples. Report questions or problems in [GitHub Issues](https://github.com/DVLKinoMan/DvlSql2/issues).
+
+## License
+
+See the [license terms](https://github.com/DVLKinoMan/DvlSql2/blob/master/DvlSql/license.txt) included with this package.

@@ -4,17 +4,16 @@
         <TargetFramework>net8.0</TargetFramework>
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
-        <Version>4.3.5</Version>
+        <Version>4.3.6</Version>
         <Authors>Daviti Dvali</Authors>
         <RepositoryUrl>https://github.com/DVLKinoMan/DvlSql2</RepositoryUrl>
         <PackageProjectUrl>https://github.com/DVLKinoMan/DvlSql2</PackageProjectUrl>
-        <Description>DSL abstraction for Working with SQL (Select, Update, Insert, Delete, Executing Stored procedures, using Transactions)</Description>
+        <Description>Core abstractions and expressions for building SQL queries with a fluent, LINQ-like API.</Description>
         <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
-        <PackageOutputPath>C:\Custom Offline Packages</PackageOutputPath>
-        <PackageReleaseNotes>Transactions features added</PackageReleaseNotes>
+        <PackageReleaseNotes>Updated package metadata and documentation.</PackageReleaseNotes>
         <PackageTags>dsl, sql, Linq</PackageTags>
-        <AssemblyVersion>4.3.5</AssemblyVersion>
-        <FileVersion>4.3.4</FileVersion>
+        <AssemblyVersion>4.3.6</AssemblyVersion>
+        <FileVersion>4.3.6</FileVersion>
         <PackageLicenseFile>license.txt</PackageLicenseFile>
         <PackageReadmeFile>Readme.md</PackageReadmeFile>
     </PropertyGroup>

@@ -1,31 +1,36 @@
-DvlSql.SqlServer
+# DvlSql.SqlServer
 
-Overview
-DvlSql is a powerful and easy-to-use library for creating select, update, insert, delete 
-statements for MS Sql with Linq like syntax.
+DvlSql.SqlServer is the SQL Server provider for [DvlSql](https://www.nuget.org/packages/DvlSql/). It uses Microsoft.Data.SqlClient and provides a fluent, LINQ-like API for SQL queries and commands, including selects, inserts, updates, deletes, stored procedures, and schema operations.
 
-Features
-Feature 1: Selects for MS Sql
-Feature 2: Insert statements for MS Sql
-Feature 3: Update statements for MS Sql
-Feature 4: Delete statements for MS Sql
+## Installation
 
-Installation
-You can install DvlSql via NuGet package manager:
+Requires .NET 8.0 or later and access to SQL Server. NuGet installs DvlSql and DvlSql.Extensions as dependencies.
 
-NuGet\Install-Package DvlSql.SqlServer -Version 4.3.0
+```powershell
+dotnet add package DvlSql.SqlServer --version 4.3.6
+```
 
-Documentation
-For detailed documentation and examples, please visit https://github.com/DVLKinoMan/DvlSql.SqlServer
+## Example
 
-Contributing
-Contributions are welcome! 
+Set the `SQLSERVER_CONNECTION_STRING` environment variable to a connection string for your database, then query a table:
 
-License
-This project is licensed.
+```csharp
+using DvlSql;
+using DvlSql.SqlServer;
+using static DvlSql.ExpressionHelpers;
 
-Support
-For support or questions, please create an issue here.
+var connectionString = Environment.GetEnvironmentVariable("SQLSERVER_CONNECTION_STRING")
+    ?? throw new InvalidOperationException("Set SQLSERVER_CONNECTION_STRING first.");
+var sql = new DvlSqlMs(new DvlSqlOptions(connectionString));
 
-Credits
-This project was inspired by Linq and lazyness of creating Ado.Net code for queries
+var names = await sql.From("dbo.Words")
+    .Where(ConstantExpCol("Id") == 42)
+    .Select("Name")
+    .ToListAsync(reader => reader["Name"].ToString());
+```
+
+See the [repository](https://github.com/DVLKinoMan/DvlSql2) for more examples. Report questions or problems in [GitHub Issues](https://github.com/DVLKinoMan/DvlSql2/issues).
+
+## License
+
+See the [license terms](https://github.com/DVLKinoMan/DvlSql2/blob/master/DvlSql.SqlServer/license.txt) included with this package.

@@ -5,16 +5,16 @@
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
         <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
-        <PackageOutputPath>C:\Custom Offline Packages</PackageOutputPath>
-        <Version>4.3.5</Version>
+        <Version>4.3.6</Version>
         <Authors>David Dvali</Authors>
         <RepositoryUrl>https://github.com/DVLKinoMan/DvlSql2</RepositoryUrl>
         <PackageProjectUrl>https://github.com/DVLKinoMan/DvlSql2</PackageProjectUrl>
+        <Description>SQL expression, type, data reader, and schema helpers for DvlSql.</Description>
         <PackageReadmeFile>Readme.md</PackageReadmeFile>
-        <PackageReleaseNotes>DvlSql Upgrade</PackageReleaseNotes>
+        <PackageReleaseNotes>Updated the DvlSql dependency and package documentation.</PackageReleaseNotes>
         <PackageLicenseFile>license.txt</PackageLicenseFile>
-        <AssemblyVersion>4.3.5</AssemblyVersion>
-        <FileVersion>4.3.5</FileVersion>
+        <AssemblyVersion>4.3.6</AssemblyVersion>
+        <FileVersion>4.3.6</FileVersion>
     </PropertyGroup>
 
     <ItemGroup>
@@ -29,7 +29,7 @@
     </ItemGroup>
 
     <ItemGroup>
-        <ProjectReference Include="..\DvlSql\DvlSql.csproj" />
+        <PackageReference Include="DvlSql" Version="4.3.6" />
     </ItemGroup>
 
 </Project>
