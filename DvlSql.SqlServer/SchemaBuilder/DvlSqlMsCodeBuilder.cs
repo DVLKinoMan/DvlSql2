@@ -93,10 +93,15 @@ public class DvlSqlMsCodeBuilder : ICodeBuilder
         _builder.Append(alterTableFunc());
         _builder.Append($$"""
                           .AlterColumn({{GetColumnNameof(tableAssociatedName, expression.AssociatedName, expression.Name)}}, {{ToStringLiteral(expression.Name)}})
-                            .AsType({{FormatType(expression.Type)}}, {{FormatNullable(expression.Size)}}, {{FormatNullable(expression.Precision)}}, {{FormatNullable(expression.Scale)}})
+                          """);
+        if (expression.Type is not null)
+            _builder.Append($$"""
+                                .AsType({{FormatType(expression.Type)}}, {{FormatNullable(expression.Size)}}, {{FormatNullable(expression.Precision)}}, {{FormatNullable(expression.Scale)}})
+                              """);
+        _builder.Append($$"""
                             .{{(expression.IsNull ? "AsNull" : "AsNotNull")}}()
                           """);
-        
+
         if (expression.IndexExpression is { } indexExpression)
             Visit(indexExpression);
         if (expression.PrimaryKeyExpression is { } primaryKeyExpression)
@@ -226,9 +231,7 @@ public class DvlSqlMsCodeBuilder : ICodeBuilder
     private static string GetColumnNameof(string? tableAssociatedName, string? columnAssociatedName, string fallbackName)
         => tableAssociatedName is not null && columnAssociatedName is not null
             ? $"nameof({EscapeIdentifier(tableAssociatedName)}.{EscapeIdentifier(columnAssociatedName)})"
-            : columnAssociatedName is not null
-                ? $"nameof({EscapeIdentifier(columnAssociatedName)})"
-                : ToStringLiteral(fallbackName);
+            : ToStringLiteral(columnAssociatedName ?? fallbackName);
 
     private static string FormatType(object? type) => type switch
     {

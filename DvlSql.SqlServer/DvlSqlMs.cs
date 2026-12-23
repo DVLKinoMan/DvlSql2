@@ -98,8 +98,18 @@ public partial class DvlSqlMs : IDvlSql
         }
     }
 
-    public async Task RollbackAsync(CancellationToken token = default) =>
-        await _dvlSqlConnection!.RollbackAsync(token);
+    public async Task RollbackAsync(CancellationToken token = default)
+    {
+        try
+        {
+            await _dvlSqlConnection!.RollbackAsync(token);
+        }
+        finally
+        {
+            await _dvlSqlConnection!.DisposeAsync();
+            _dvlSqlConnection = null;
+        }
+    }
 
     public async Task<IDvlSql> BeginTransactionAsync(CancellationToken token = default)
     {
@@ -125,7 +135,7 @@ public partial class DvlSqlMs : IDvlSql
 
     public async Task ExecuteSqlAsync(string sql, int? timeout = null, CancellationToken token = default)
     {
-        var conn = GetConnection().GetClone();
+        var conn = GetConnection();
         await conn.ConnectAsync(
             dvlCommand => dvlCommand.ExecuteNonQueryAsync(timeout, token),
             sql);
