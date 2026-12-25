@@ -1,4 +1,6 @@
-﻿using DvlSql.SqlServer.Tests.Classes;
+﻿using System.Data;
+using DvlSql.SqlServer.Tests.Classes;
+using Moq;
 using NUnit.Framework;
 using static DvlSql.SqlServer.Tests.Result.Helpers;
 using static DvlSql.ExpressionHelpers;
@@ -86,5 +88,25 @@ public class All
             .Result;
 
         Assert.That(actual, Is.EqualTo(expected));
+    }
+
+    [Test]
+    public async Task AllWithWherePassesParameters()
+    {
+        var readerMoq = CreateDataReaderMock(new List<int>());
+        var commandMoq = CreateSqlCommandMock<bool>(readerMoq);
+        var moq = CreateConnectionMock<bool>(commandMoq);
+
+        await new DvlSqlMs(moq.Object, new DvlSqlOptions())
+            .From(TableName)
+            .Where(ConstantExpCol("f1") > 0)
+            .Select()
+            .AllAsync();
+
+        moq.Verify(connection => connection.ConnectAsync(
+            It.IsAny<Func<IDvlSqlCommand, Task<bool>>>(),
+            It.IsAny<string>(),
+            It.IsAny<CommandType>(),
+            It.Is<DvlSqlParameter[]?>(parameters => parameters != null && parameters.Length == 1)), Times.Once);
     }
 }

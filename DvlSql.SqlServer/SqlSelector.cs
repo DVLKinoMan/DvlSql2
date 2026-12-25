@@ -37,7 +37,11 @@ internal class SqlSelector : ISelector, IFilter, IGrouper, IUnionable, IFromable
     {
         foreach (var (Expression, _) in _unionExpression)
             if (Expression.Where is { } where)
-                Expression.Where = !where;
+            {
+                var negatedWhere = !where;
+                negatedWhere.Parameters = where.Parameters;
+                Expression.Where = negatedWhere;
+            }
     }
 
     public ISelector From(string tableName, bool withNoLock = false)
